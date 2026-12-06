@@ -125,12 +125,12 @@ class _VideoSectionState extends State<VideoSection> {
       children: [
         const GardenHeading(
           eyebrow: 'Video',
-          title: 'Un momento ',
-          accent: 'en movimiento',
+          title: 'Lo que nos ',
+          accent: 'trajo hasta aquí',
         ),
         const SizedBox(height: 12),
         Text(
-          'Un breve adelanto de la celebración.',
+          'El sí más importante de nuestras vidas',
           style: textTheme.bodyLarge?.copyWith(color: AppTheme.inkSoft),
         ),
         const SizedBox(height: 16),
