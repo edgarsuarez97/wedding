@@ -51,6 +51,7 @@ class _PolaroidCarouselState extends State<_PolaroidCarousel>
   int _currentIndex = 0;
   double _dragDx = 0;
   double _decodeWidth = 800;
+  bool _isOnScreen = false;
 
   bool get _hasMultiple => widget.images.length > 1;
 
@@ -71,9 +72,12 @@ class _PolaroidCarouselState extends State<_PolaroidCarousel>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_hasMultiple && !_autoplay.isAnimating) {
-      _autoplay.forward(from: 0);
+    final isOnScreen = TickerMode.of(context);
+    if (isOnScreen == _isOnScreen) {
+      return;
     }
+    _isOnScreen = isOnScreen;
+    _restartAutoplay();
   }
 
   @override
@@ -98,10 +102,10 @@ class _PolaroidCarouselState extends State<_PolaroidCarousel>
   }
 
   void _restartAutoplay() {
-    if (_hasMultiple) {
+    if (_hasMultiple && _isOnScreen) {
       _autoplay.forward(from: 0);
     } else {
-      _autoplay.stop();
+      _autoplay.stop(canceled: false);
     }
   }
 
@@ -198,7 +202,9 @@ class _PolaroidCarouselState extends State<_PolaroidCarousel>
                       child: Transform.rotate(
                         angle: -0.02,
                         child: _PolaroidFrame(
-                          caption: 'Edgar y Gabriela',
+                          caption: _currentIndex == 0
+                              ? 'Nuestra primera foto'
+                              : 'Edgar y Gabriela',
                           photo: RepaintBoundary(
                             child: AnimatedSwitcher(
                               duration: fade,
