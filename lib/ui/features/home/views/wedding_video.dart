@@ -156,26 +156,40 @@ class _VideoSectionState extends State<VideoSection> {
                                 child: VideoPlayer(_controller!),
                               ),
                             ),
-                            Align(
-                              alignment: Alignment.bottomRight,
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: IconButton.filledTonal(
-                                  tooltip: _isPreviewMode
-                                      ? 'Reproducir video completo'
-                                      : _controller!.value.isPlaying
-                                      ? 'Pausar video'
-                                      : 'Continuar video',
+                            if (_isPreviewMode)
+                              Center(
+                                child: IconButton.filled(
+                                  tooltip: 'Reproducir video completo',
                                   onPressed: _onPlayPressed,
-                                  icon: Icon(
-                                    !_isPreviewMode &&
-                                            _controller!.value.isPlaying
-                                        ? Icons.pause_rounded
-                                        : Icons.play_arrow_rounded,
+                                  iconSize: 42,
+                                  style: IconButton.styleFrom(
+                                    fixedSize: const Size(84, 84),
+                                    backgroundColor: Colors.black.withValues(
+                                      alpha: 0.62,
+                                    ),
+                                    foregroundColor: Colors.white,
+                                  ),
+                                  icon: const Icon(Icons.play_arrow_rounded),
+                                ),
+                              ),
+                            if (!_isPreviewMode)
+                              Align(
+                                alignment: Alignment.bottomRight,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: IconButton.filledTonal(
+                                    tooltip: _controller!.value.isPlaying
+                                        ? 'Pausar video'
+                                        : 'Continuar video',
+                                    onPressed: _onPlayPressed,
+                                    icon: Icon(
+                                      _controller!.value.isPlaying
+                                          ? Icons.pause_rounded
+                                          : Icons.play_arrow_rounded,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
                           ],
                         )
                       : Center(
