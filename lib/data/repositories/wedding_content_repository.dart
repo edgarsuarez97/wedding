@@ -39,6 +39,7 @@ class WeddingContentRepository {
           ),
         ],
         galleryImageUrls: [
+          'assets/images/galeria/primera-foto-juntos.jpg',
           'assets/images/galeria/foto-01.webp',
           'assets/images/galeria/foto-02.webp',
           'assets/images/galeria/foto-03.webp',
