@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:wedding_g_and_e/ui/core/garden/garden_card.dart';
@@ -13,38 +15,83 @@ class VideoSection extends StatefulWidget {
 }
 
 class _VideoSectionState extends State<VideoSection> {
+  static const _previewDuration = Duration(seconds: 3);
+
   VideoPlayerController? _controller;
   bool _ready = false;
   bool _isInitializing = false;
+  bool _isPreviewMode = true;
+  bool _isRewindingPreview = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _initializeIfNeeded());
+  }
 
   Future<void> _initializeIfNeeded() async {
     if (_ready || _isInitializing) {
       return;
     }
     setState(() => _isInitializing = true);
+    VideoPlayerController? controller;
     try {
-      final controller = VideoPlayerController.asset(widget.videoUrl);
-      await controller.setLooping(true);
+      controller = VideoPlayerController.asset(widget.videoUrl);
+      await controller.setLooping(false);
       await controller.initialize();
-      if (!mounted) {
-        await controller.dispose();
-        return;
-      }
-      setState(() {
-        _controller = controller;
-        _ready = true;
-        _isInitializing = false;
-      });
+      await controller.setVolume(0);
     } catch (_) {
+      await controller?.dispose();
       if (!mounted) {
         return;
       }
       setState(() => _isInitializing = false);
+      return;
+    }
+
+    if (!mounted) {
+      await controller.dispose();
+      return;
+    }
+
+    controller.addListener(_handlePreviewProgress);
+    setState(() {
+      _controller = controller;
+      _ready = true;
+      _isInitializing = false;
+    });
+    try {
+      await controller.play();
+    } catch (_) {
+      // Si el navegador bloquea el autoplay, el control permite iniciarlo.
+    }
+  }
+
+  void _handlePreviewProgress() {
+    final controller = _controller;
+    if (!_isPreviewMode ||
+        _isRewindingPreview ||
+        controller == null ||
+        controller.value.position < _previewDuration) {
+      return;
+    }
+    _isRewindingPreview = true;
+    unawaited(_rewindPreview(controller));
+  }
+
+  Future<void> _rewindPreview(VideoPlayerController controller) async {
+    try {
+      await controller.seekTo(Duration.zero);
+    } catch (_) {
+      // El controlador puede haberse cerrado al salir de la página.
+    } finally {
+      _isRewindingPreview = false;
     }
   }
 
   @override
   void dispose() {
+    _controller?.removeListener(_handlePreviewProgress);
     _controller?.dispose();
     super.dispose();
   }
@@ -55,13 +102,19 @@ class _VideoSectionState extends State<VideoSection> {
       return;
     }
     final controller = _controller!;
-    setState(() {
-      if (controller.value.isPlaying) {
-        controller.pause();
-      } else {
-        controller.play();
-      }
-    });
+    if (_isPreviewMode) {
+      setState(() => _isPreviewMode = false);
+      await controller.setVolume(1);
+      await controller.seekTo(Duration.zero);
+      await controller.play();
+    } else if (controller.value.isPlaying) {
+      await controller.pause();
+    } else {
+      await controller.play();
+    }
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
@@ -89,17 +142,7 @@ class _VideoSectionState extends State<VideoSection> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(18),
                 child: Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xFFC9D3AE),
-                        Color(0xFF8D9C62),
-                        Color(0xFF5E6B3E),
-                      ],
-                    ),
-                  ),
+                  color: Colors.black,
                   width: double.infinity,
                   child: _ready && _controller != null
                       ? Stack(
@@ -118,9 +161,15 @@ class _VideoSectionState extends State<VideoSection> {
                               child: Padding(
                                 padding: const EdgeInsets.all(12),
                                 child: IconButton.filledTonal(
+                                  tooltip: _isPreviewMode
+                                      ? 'Reproducir video completo'
+                                      : _controller!.value.isPlaying
+                                      ? 'Pausar video'
+                                      : 'Continuar video',
                                   onPressed: _onPlayPressed,
                                   icon: Icon(
-                                    _controller!.value.isPlaying
+                                    !_isPreviewMode &&
+                                            _controller!.value.isPlaying
                                         ? Icons.pause_rounded
                                         : Icons.play_arrow_rounded,
                                   ),
