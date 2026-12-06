@@ -56,7 +56,7 @@ class WeddingContentRepository {
           'assets/images/galeria/foto-15.webp',
           'assets/images/galeria/foto-16.webp',
         ],
-        videoUrl: 'https://samplelib.com/lib/preview/mp4/sample-10s.mp4',
+        videoUrl: 'assets/videos/proposalVideo.mp4',
       ),
     );
   }

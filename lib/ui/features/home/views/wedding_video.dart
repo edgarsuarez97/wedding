@@ -23,9 +23,7 @@ class _VideoSectionState extends State<VideoSection> {
     }
     setState(() => _isInitializing = true);
     try {
-      final controller = VideoPlayerController.networkUrl(
-        Uri.parse(widget.videoUrl),
-      );
+      final controller = VideoPlayerController.asset(widget.videoUrl);
       await controller.setLooping(true);
       await controller.initialize();
       if (!mounted) {
@@ -83,70 +81,79 @@ class _VideoSectionState extends State<VideoSection> {
           style: textTheme.bodyLarge?.copyWith(color: AppTheme.inkSoft),
         ),
         const SizedBox(height: 16),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFFC9D3AE),
-                  Color(0xFF8D9C62),
-                  Color(0xFF5E6B3E),
-                ],
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: AspectRatio(
+              aspectRatio: 9 / 16,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFFC9D3AE),
+                        Color(0xFF8D9C62),
+                        Color(0xFF5E6B3E),
+                      ],
+                    ),
+                  ),
+                  width: double.infinity,
+                  child: _ready && _controller != null
+                      ? Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.cover,
+                              child: SizedBox(
+                                width: _controller!.value.size.width,
+                                height: _controller!.value.size.height,
+                                child: VideoPlayer(_controller!),
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.bottomRight,
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: IconButton.filledTonal(
+                                  onPressed: _onPlayPressed,
+                                  icon: Icon(
+                                    _controller!.value.isPlaying
+                                        ? Icons.pause_rounded
+                                        : Icons.play_arrow_rounded,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Center(
+                          child: _isInitializing
+                              ? const CircularProgressIndicator()
+                              : IconButton(
+                                  tooltip: 'Reproducir video',
+                                  onPressed: _onPlayPressed,
+                                  iconSize: 32,
+                                  style: IconButton.styleFrom(
+                                    fixedSize: const Size(74, 74),
+                                    backgroundColor: Colors.white.withValues(
+                                      alpha: 0.2,
+                                    ),
+                                    side: const BorderSide(
+                                      color: Colors.white70,
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.play_arrow_rounded,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                        ),
+                ),
               ),
             ),
-            height: 320,
-            width: double.infinity,
-            child: _ready && _controller != null
-                ? Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.cover,
-                        child: SizedBox(
-                          width: _controller!.value.size.width,
-                          height: _controller!.value.size.height,
-                          child: VideoPlayer(_controller!),
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.bottomRight,
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: IconButton.filledTonal(
-                            onPressed: _onPlayPressed,
-                            icon: Icon(
-                              _controller!.value.isPlaying
-                                  ? Icons.pause_rounded
-                                  : Icons.play_arrow_rounded,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  )
-                : Center(
-                    child: _isInitializing
-                        ? const CircularProgressIndicator()
-                        : IconButton(
-                            tooltip: 'Reproducir video',
-                            onPressed: _onPlayPressed,
-                            iconSize: 32,
-                            style: IconButton.styleFrom(
-                              fixedSize: const Size(74, 74),
-                              backgroundColor: Colors.white.withValues(
-                                alpha: 0.2,
-                              ),
-                              side: const BorderSide(color: Colors.white70),
-                            ),
-                            icon: const Icon(
-                              Icons.play_arrow_rounded,
-                              color: Colors.white,
-                            ),
-                          ),
-                  ),
           ),
         ),
       ],

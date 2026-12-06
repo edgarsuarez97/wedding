@@ -70,6 +70,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/audio/wedding_song.mp3
+    - assets/videos/
     - assets/images/
     - assets/images/galeria/
     - assets/illustrations/paper_texture.jpg
