@@ -264,7 +264,7 @@ class _RsvpSectionState extends State<RsvpSection> {
                             _GardenCheckbox(
                               value: _drinksAlcohol,
                               label:
-                                  'Me gustaría brindar con bebidas con alcohol',
+                                  'Sí, consumiré bebidas alcohólicas durante la boda',
                               onChanged: (value) =>
                                   setState(() => _drinksAlcohol = value),
                             ),
