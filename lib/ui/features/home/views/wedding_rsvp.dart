@@ -172,6 +172,9 @@ class _RsvpSectionState extends State<RsvpSection> {
       },
       builder: (context, state) {
         final isSubmitting = state.status == RsvpSubmissionStatus.submitting;
+        final isInactive =
+            state.status == RsvpSubmissionStatus.inactive ||
+            state.invite?.canRespond == false;
 
         return Center(
           child: ConstrainedBox(
@@ -191,7 +194,28 @@ class _RsvpSectionState extends State<RsvpSection> {
                     wide ? 40 : 22,
                     36,
                   ),
-                  child: Form(
+                  child: isInactive
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              GardenHeading(
+                                eyebrow: 'Confirmación recibida',
+                                title: 'Ya tenemos tu respuesta',
+                                accent: '',
+                                center: true,
+                              ),
+                              SizedBox(height: 16),
+                              Text(
+                                'Este enlace ya no admite otra confirmación. '
+                                'Si necesitas hacer un cambio, contáctanos.',
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        )
+                      : Form(
                     key: _formKey,
                     child: AutofillGroup(
                       child: Column(

@@ -8,6 +8,7 @@ enum RsvpSubmissionStatus {
   idle,
   submitting,
   alreadyAnswered,
+  inactive,
   success,
   failure,
 }
@@ -153,6 +154,9 @@ class RsvpCubit extends Cubit<RsvpState> {
               answeredAt: answeredAt,
             ),
           );
+        case RsvpInactive():
+          _pending = null;
+          emit(state.copyWith(status: RsvpSubmissionStatus.inactive));
       }
     } on Object {
       emit(

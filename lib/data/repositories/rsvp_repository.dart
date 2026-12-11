@@ -32,6 +32,7 @@ class RsvpRepository {
       code: data['codigo'] as String,
       name: data['nombre'] as String,
       maxGuests: (data['cupos'] as num).toInt(),
+      canRespond: data['puedeResponder'] != false,
     );
   }
 
@@ -70,6 +71,9 @@ class RsvpRepository {
       return RsvpAlreadyAnswered(
         answeredAt: date is String ? DateTime.tryParse(date)?.toLocal() : null,
       );
+    }
+    if (data['inactivo'] == true) {
+      return const RsvpInactive();
     }
     throw StateError('RSVP rechazado: ${data['error']}');
   }

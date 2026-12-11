@@ -29,6 +29,7 @@ const ENCABEZADOS_RESPUESTAS = [
   'Veces respondido',
   'Bebe alcohol',
   'Vio aportes',
+  'Estado',
 ];
 
 /** GET ?accion=invitacion&codigo=X  →  { ok, nombre, cupos } */
@@ -37,7 +38,17 @@ function doGet(e) {
   if (p.accion === 'invitacion') {
     const inv = buscarInvitacion_(p.codigo);
     if (!inv) return json_({ ok: false, error: 'codigo_no_encontrado' });
-    return json_({ ok: true, codigo: inv.codigo, nombre: inv.nombre, cupos: inv.cupos });
+    const respuestas = hoja_(RESPUESTAS, ENCABEZADOS_RESPUESTAS);
+    const fila = buscarRespuesta_(respuestas, inv.codigo, '');
+    const estado = fila ? estadoRespuesta_(respuestas, fila) : 'A';
+    return json_({
+      ok: true,
+      codigo: inv.codigo,
+      nombre: inv.nombre,
+      cupos: inv.cupos,
+      estado: estado,
+      puedeResponder: estado === 'A',
+    });
   }
   return json_({ ok: true, servicio: 'rsvp' });
 }
@@ -77,6 +88,9 @@ function doPost(e) {
     const fila = buscarRespuesta_(hoja, codigo, correo);
     const ahora = new Date();
 
+    if (fila && estadoRespuesta_(hoja, fila) !== 'A') {
+      return json_({ ok: false, inactivo: true, estado: 'I' });
+    }
     if (fila && d.sobrescribir !== true) {
       const anterior = hoja.getRange(fila, 8).getValue();
       return json_({
@@ -99,9 +113,10 @@ function doPost(e) {
       hoja.getRange(fila, 1, 1, 6).setValues([valores]);
       const vio = d.vioAportes === true || hoja.getRange(fila, 11).getValue() === 'Sí';
       hoja.getRange(fila, 8, 1, 4).setValues([[ahora, veces + 1, alcohol, vio ? 'Sí' : 'No']]);
+      hoja.getRange(fila, 12).setValue('I');
     } else {
       hoja.appendRow(
-        valores.concat([ahora, ahora, 1, alcohol, d.vioAportes === true ? 'Sí' : 'No']),
+        valores.concat([ahora, ahora, 1, alcohol, d.vioAportes === true ? 'Sí' : 'No', 'I']),
       );
     }
     return json_({ ok: true, actualizado: Boolean(fila), personas: personas });
@@ -151,6 +166,14 @@ function buscarRespuesta_(hoja, codigo, correo) {
   return null;
 }
 
+/** Las respuestas antiguas sin estado se consideran inactivas. */
+function estadoRespuesta_(hoja, fila) {
+  const estado = String(hoja.getRange(fila, 12).getValue() || '').trim().toUpperCase();
+  if (estado === 'A') return 'A';
+  if (estado !== 'I') hoja.getRange(fila, 12).setValue('I');
+  return 'I';
+}
+
 function hoja_(nombre, encabezados) {
   const libro = SpreadsheetApp.getActiveSpreadsheet();
   let hoja = libro.getSheetByName(nombre);
@@ -164,6 +187,19 @@ function hoja_(nombre, encabezados) {
     hoja.getRange(1, 1, 1, encabezados.length)
       .setValues([encabezados])
       .setFontWeight('bold');
+  }
+  if (nombre === RESPUESTAS && hoja.getLastRow() > 1) {
+    // Nuevas filas heredan I; filas antiguas también se inicializan como I.
+    const estados = hoja.getRange(2, encabezados.length, hoja.getLastRow() - 1, 1);
+    const valores = estados.getValues();
+    let cambio = false;
+    for (let i = 0; i < valores.length; i++) {
+      if (!valores[i][0]) {
+        valores[i][0] = 'I';
+        cambio = true;
+      }
+    }
+    if (cambio) estados.setValues(valores);
   }
   return hoja;
 }

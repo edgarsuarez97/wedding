@@ -53,13 +53,21 @@ Usa códigos difíciles de adivinar si no quieres que alguien pruebe otros
 ## Respuestas
 
 Columnas: Código, Nombre, Correo, Asistencia, Personas, Notas, Primera
-respuesta, Última actualización, Veces respondido, **Bebe alcohol** y **Vio
-aportes**. "Vio aportes" dice "Sí" si la persona abrió la ventana "Aporta a
-nuestra vida juntos", antes o después de responder.
+respuesta, Última actualización, Veces respondido, **Bebe alcohol**, **Vio
+aportes** y **Estado**. "Vio aportes" dice "Sí" si la persona abrió la ventana
+"Aporta a nuestra vida juntos", antes o después de responder.
 
-Si tu hoja se creó con la versión anterior del script, pega el script nuevo,
+"Estado" controla si un invitado con una respuesta registrada puede volver a
+enviar el formulario. Toda respuesta nueva o actualizada se guarda como **I**
+(inactivo). Para permitir que ese invitado responda de nuevo, cambia su celda
+de Estado a **A** (activo). El sitio consulta ese valor y además el Apps Script
+lo valida al guardar, por lo que el bloqueo sigue vigente aunque el invitado
+tenga una página abierta desde antes.
+
+Si tu hoja se creó con una versión anterior del script, pega el script nuevo,
 crea una **Nueva versión** de la implementación (ver arriba) y ejecuta
-`prepararHoja` otra vez: agrega las dos columnas nuevas sin tocar tus datos.
+`prepararHoja` otra vez. Se agrega Estado y las respuestas ya existentes se
+marcan como **I**; los valores **A** que establezcas después se conservan.
 
 La pestaña **Respuestas** se llena sola. Si alguien vuelve a responder, el
 sitio le avisa que ya respondió y le pregunta si quiere reemplazar su

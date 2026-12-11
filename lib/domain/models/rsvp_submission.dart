@@ -48,14 +48,16 @@ class GuestInvite extends Equatable {
     required this.code,
     required this.name,
     required this.maxGuests,
+    this.canRespond = true,
   });
 
   final String code;
   final String name;
   final int maxGuests;
+  final bool canRespond;
 
   @override
-  List<Object> get props => [code, name, maxGuests];
+  List<Object> get props => [code, name, maxGuests, canRespond];
 }
 
 /// Resultado de enviar una confirmación.
@@ -75,4 +77,9 @@ class RsvpAlreadyAnswered extends RsvpResult {
   const RsvpAlreadyAnswered({this.answeredAt});
 
   final DateTime? answeredAt;
+}
+
+/// La respuesta está bloqueada porque el invitado tiene estado inactivo.
+class RsvpInactive extends RsvpResult {
+  const RsvpInactive();
 }
