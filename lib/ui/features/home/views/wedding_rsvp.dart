@@ -279,6 +279,30 @@ class _RsvpSectionState extends State<RsvpSection> {
                                   'Alergias, vegetariano, sin gluten, etc.',
                             ),
                           ),
+                          const SizedBox(height: 20),
+                          Center(
+                            child: FilledButton.icon(
+                              onPressed: _openGifts,
+                              icon: const Icon(
+                                Icons.volunteer_activism_outlined,
+                                size: 20,
+                              ),
+                              label: const Text('Aporta a nuestra vida juntos'),
+                              style: FilledButton.styleFrom(
+                                foregroundColor: AppTheme.ink,
+                                backgroundColor: AppTheme.bubblegum,
+                                shape: const StadiumBorder(),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                  vertical: 16,
+                                ),
+                                textStyle: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: 24),
                           Center(
                             child: _BloomButton(
@@ -309,31 +333,6 @@ class _RsvpSectionState extends State<RsvpSection> {
                                         ),
                                       ),
                                     ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          const Divider(color: AppTheme.cardBorder),
-                          const SizedBox(height: 10),
-                          Center(
-                            child: OutlinedButton.icon(
-                              onPressed: _openGifts,
-                              icon: const Icon(
-                                Icons.volunteer_activism_outlined,
-                                size: 20,
-                              ),
-                              label: const Text('Aporta a nuestra vida juntos'),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: AppTheme.ink,
-                                backgroundColor: Colors.white.withValues(
-                                  alpha: 0.5,
-                                ),
-                                side: const BorderSide(color: AppTheme.stem),
-                                shape: const StadiumBorder(),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 22,
-                                  vertical: 14,
-                                ),
-                              ),
                             ),
                           ),
                         ],
